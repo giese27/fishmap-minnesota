@@ -1,1 +1,18 @@
-{"name":"FishMap Minnesota","short_name":"FishMap MN","start_url":"./","display":"standalone","background_color":"#101b19","theme_color":"#10251f","description":"Minnesota fishing map with DNR bathymetry, GPS, saved spots and fishing journal.","icons":[]}
+{
+  "name": "FishMap Minnesota",
+  "short_name": "FishMap MN",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#101b19",
+  "theme_color": "#10251f",
+  "description": "Minnesota fishing map with official DNR bathymetry and public water access, GPS, saved spots and fishing journal.",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
