@@ -54,7 +54,10 @@ test('iPhone map renders tiles and the main controls respond', async ({ page }) 
   await page.getByRole('button', { name: 'Map tools' }).click();
   await expect(page.locator('.panel')).toHaveClass(/tools-open/);
   await page.locator('#access').click();
-  const accessMarker = page.locator('#map .leaflet-interactive').last();
+  const accessPane = page.locator('#map .leaflet-accessPane-pane');
+  await expect(accessPane).toBeAttached();
+  await expect.poll(() => accessPane.evaluate(el => Number(getComputedStyle(el).zIndex))).toBe(650);
+  const accessMarker = accessPane.locator('.leaflet-interactive').last();
   await expect(accessMarker).toBeVisible();
   await accessMarker.click();
   // The live layer can legitimately return a site with no alert. Verify the
