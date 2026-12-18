@@ -20,7 +20,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
       - name: Run geometry regression tests
-        run: npm run test:geometry
+        run: npm test
       - name: Setup Pages
         uses: actions/configure-pages@v5
         with:
