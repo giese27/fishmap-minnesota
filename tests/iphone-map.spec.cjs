@@ -51,8 +51,16 @@ test('iPhone map renders tiles and the main controls respond', async ({ page }) 
     { timeout: 30000 }
   );
 
+  await page.context().grantPermissions(['geolocation']);
+  await page.context().setGeolocation({ latitude: 46.1, longitude: -94.4, accuracy: 8 });
   await page.getByRole('button', { name: 'Map tools' }).click();
   await expect(page.locator('.panel')).toHaveClass(/tools-open/);
+  await page.locator('#gps').click();
+  const gpsMarker = page.locator('#map .leaflet-gps-pane .leaflet-interactive');
+  await expect(gpsMarker).toHaveCount(1);
+  await page.locator('#gps').click();
+  await expect(gpsMarker).toHaveCount(1);
+
   await page.locator('#access').click();
   const accessPane = page.locator('#map .leaflet-access-pane');
   await expect(accessPane).toBeAttached();
