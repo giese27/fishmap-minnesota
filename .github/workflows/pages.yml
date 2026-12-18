@@ -19,7 +19,16 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-      - name: Run geometry regression tests
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install dependencies
+        run: npm install
+      - name: Install Playwright WebKit
+        run: npx playwright install --with-deps webkit
+      - name: Run unit and iPhone WebKit browser tests
         run: npm test
       - name: Setup Pages
         uses: actions/configure-pages@v5
