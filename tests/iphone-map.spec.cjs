@@ -35,6 +35,49 @@ test('iPhone map renders tiles and the main controls respond', async ({ page }) 
   await page.getByRole('button', { name: 'Fishing journal' }).click();
   await expect(page.locator('#sheetContent')).toContainText('Fishing journal');
 
+  // Exercise the DNR access popup using a clearly labeled fixture record.
+  await page.route('**/struc_water_access_sites/FeatureServer/0/query**', route =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        objectIdFieldName: 'objectid',
+        fields: [
+          { name: 'objectid', type: 'esriFieldTypeOID' },
+          { name: 'access_name', type: 'esriFieldTypeString' },
+          { name: 'lake_name', type: 'esriFieldTypeString' },
+          { name: 'county_name', type: 'esriFieldTypeString' },
+          { name: 'launch_type', type: 'esriFieldTypeString' },
+          { name: 'administrator', type: 'esriFieldTypeString' },
+          { name: 'alerts', type: 'esriFieldTypeString' },
+          { name: 'directions', type: 'esriFieldTypeString' }
+        ],
+        features: [{
+          type: 'Feature',
+          id: 1,
+          geometry: { x: -94.4, y: 46.1, spatialReference: { wkid: 4326 } },
+          properties: {
+            objectid: 1,
+            access_name: 'Test public access',
+            lake_name: 'Test Lake',
+            county_name: 'Wright',
+            launch_type: 'Concrete ramp',
+            administrator: 'DNR',
+            alerts: 'Seasonal ramp maintenance note',
+            directions: 'Test directions'
+          }
+        }]
+      })
+    })
+  );
+  await page.locator('#access').click();
+  const accessMarker = page.locator('#map .leaflet-interactive').last();
+  await expect(accessMarker).toBeVisible();
+  await accessMarker.click();
+  await expect(page.locator('.leaflet-popup-content')).toContainText('DNR access notes/alerts');
+  await expect(page.locator('.leaflet-popup-content')).toContainText('Seasonal ramp maintenance note');
+  await expect(page.locator('.leaflet-popup-content')).toContainText('may not indicate a live closure');
+
   expect(pageErrors, 'uncaught browser JavaScript errors').toEqual([]);
   await page.screenshot({ path: 'playwright-report/iphone-map.png', fullPage: true });
 });
