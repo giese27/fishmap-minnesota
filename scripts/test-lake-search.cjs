@@ -36,9 +36,12 @@ assert(html.includes("const ll=L.latLng(point[1],point[0]),id=validDOW(a.DOWLKNU
 assert(searchCode.includes("id=validDOW(a.DOWLKNUM)"), 'multiple-match chooser must validate nullable DOW IDs');
 assert(!searchCode.includes("String(a.DOWLKNUM||'').padStart(8,'0')"), 'top-bar search must not fabricate 00000000');
 assert(searchCode.includes("id?'DOW ID: '"), 'LakeFinder link must be conditional on a valid DOW ID');
-const validator = html.match(/function validDOW\(value\)\{[^}]+\}/);
-assert(validator, 'shared DOW validator must exist');
-const validDOW = vm.runInNewContext('(' + validator[0].replace('function validDOW', 'function') + ')');
+const validatorStart = html.indexOf('function validDOW(value){');
+const validatorEnd = html.indexOf('\\nlet surveySearchSequence', validatorStart);
+assert(validatorStart >= 0 && validatorEnd > validatorStart, 'shared DOW validator must exist and end before survey search setup');
+const validatorSource = html.slice(validatorStart, validatorEnd).trim();
+assert(validatorSource.endsWith('}'), 'DOW validator extraction must retain its complete function body and regex quantifier');
+const validDOW = vm.runInNewContext('(' + validatorSource.replace('function validDOW', 'function') + ')');
 assert.equal(validDOW(null), null, 'null DOW IDs stay missing');
 assert.equal(validDOW(''), null, 'empty DOW IDs stay missing');
 assert.equal(validDOW('00000000'), null, 'placeholder zero ID is rejected');
