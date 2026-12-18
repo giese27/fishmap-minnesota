@@ -2,6 +2,8 @@
   "name": "fishmap-minnesota",
   "private": true,
   "scripts": {
-    "test:geometry": "node scripts/test-lake-point.cjs"
+    "test:geometry": "node scripts/test-lake-point.cjs",
+    "test:search": "node scripts/test-lake-search.cjs",
+    "test": "npm run test:geometry && npm run test:search"
   }
 }
