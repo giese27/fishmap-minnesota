@@ -54,7 +54,7 @@ test('iPhone map renders tiles and the main controls respond', async ({ page }) 
   await page.getByRole('button', { name: 'Map tools' }).click();
   await expect(page.locator('.panel')).toHaveClass(/tools-open/);
   await page.locator('#access').click();
-  const accessPane = page.locator('#map .leaflet-accessPane-pane');
+  const accessPane = page.locator('#map .leaflet-access-pane');
   await expect(accessPane).toBeAttached();
   await expect.poll(() => accessPane.evaluate(el => Number(getComputedStyle(el).zIndex))).toBe(650);
   const accessMarker = accessPane.locator('.leaflet-interactive').last();
