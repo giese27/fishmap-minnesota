@@ -37,7 +37,7 @@ assert(searchCode.includes("id=validDOW(a.DOWLKNUM)"), 'multiple-match chooser m
 assert(!searchCode.includes("String(a.DOWLKNUM||'').padStart(8,'0')"), 'top-bar search must not fabricate 00000000');
 assert(searchCode.includes("id?'DOW ID: '"), 'LakeFinder link must be conditional on a valid DOW ID');
 const validatorStart = html.indexOf('function validDOW(value){');
-const validatorEnd = html.indexOf('\\nlet surveySearchSequence', validatorStart);
+const validatorEnd = html.indexOf('\nlet surveySearchSequence', validatorStart);
 assert(validatorStart >= 0 && validatorEnd > validatorStart, 'shared DOW validator must exist and end before survey search setup');
 const validatorSource = html.slice(validatorStart, validatorEnd).trim();
 assert(validatorSource.endsWith('}'), 'DOW validator extraction must retain its complete function body and regex quantifier');
