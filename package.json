@@ -1,0 +1,7 @@
+{
+  "name": "fishmap-minnesota",
+  "private": true,
+  "scripts": {
+    "test:geometry": "node scripts/test-lake-point.cjs"
+  }
+}
