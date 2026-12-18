@@ -8,6 +8,9 @@ const searchCode = html.slice(searchStart, html.indexOf("if('serviceWorker'", se
 assert(searchCode.includes("search.addEventListener('input',()=>{closeSheet();clearTimeout(timer);"), 'a new top-bar query must dismiss any stale chooser before debounce or network completion');
 assert(searchCode.includes('outFields=LAKE_NAME,DOWLKNUM,CTY_NAME'), 'search must request county for disambiguation');
 assert(searchCode.includes('if(!features.length)'), 'zero matches must be handled explicitly');
+assert(searchCode.includes("if(!features.length){closeSheet();"), 'zero-match results must close a chooser from the previous query');
+assert(searchCode.includes("if(features.length===1){closeSheet();"), 'single-match results must close a chooser before focusing');
+assert(searchCode.includes("catch(e){if(sequence!==searchSequence)return;closeSheet();"), 'current search errors must close a stale chooser');
 assert(searchCode.includes('if(features.length===1)'), 'a single match should focus directly');
 assert(searchCode.includes('Choose a lake'), 'multiple matches must present a chooser');
 assert(searchCode.includes('data-top-lake'), 'each result must have a selectable control');
