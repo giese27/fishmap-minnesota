@@ -13,6 +13,9 @@ const searchCode = html.slice(searchStart, html.indexOf("if('serviceWorker'", se
 assert(searchCode.includes("search.addEventListener('input',()=>{closeSheet();clearTimeout(timer);"), 'a new top-bar query must dismiss any stale chooser before debounce or network completion');
 assert(searchCode.includes('outFields=LAKE_NAME,DOWLKNUM,CTY_NAME'), 'search must request county for disambiguation');
 assert(searchCode.includes('if(!features.length)'), 'zero matches must be handled explicitly');
+assert(searchCode.includes('/\\\\bred\\\\s+lake\\\\b/i.test(q)'), 'Red Lake searches must offer the verified tribal bathymetry source when the DNR map layer has no match');
+assert(searchCode.includes('completed in summer 2010') && searchCode.includes('surveyed in 2011'), 'Red Lake survey years must remain tied to their respective lake sections');
+assert(searchCode.includes('not yet integrated as FishMap map contours'), 'Red Lake source fallback must not imply that external bathymetry is rendered as FishMap contours');
 assert(searchCode.includes("if(!features.length){closeSheet();"), 'zero-match results must close a chooser from the previous query');
 assert(searchCode.includes("if(features.length===1){closeSheet();"), 'single-match results must close a chooser before focusing');
 assert(searchCode.includes("catch(e){if(sequence!==searchSequence)return;closeSheet();"), 'current search errors must close a stale chooser');
