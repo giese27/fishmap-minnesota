@@ -14,6 +14,10 @@ assert(searchCode.includes("search.addEventListener('input',()=>{closeSheet();cl
 assert(searchCode.includes('outFields=LAKE_NAME,DOWLKNUM,CTY_NAME'), 'search must request county for disambiguation');
 assert(searchCode.includes('if(!features.length)'), 'zero matches must be handled explicitly');
 assert(searchCode.includes('/\\bred\\s+lake\\b/i.test(q)'), 'Red Lake searches must offer the verified tribal bathymetry source when the DNR map layer has no match');
+const matcher = searchCode.match(/if\((\/[^/]+\/i)\.test\(q\)\)/);
+assert(matcher, 'Red Lake fallback must use a regex literal');
+const matchesRedLake = new RegExp(matcher[1].slice(1, -2), 'i');
+for (const query of ['Red Lake', 'red lake', 'RED LAKE']) assert(matchesRedLake.test(query), 'Red Lake fallback must match ' + query);
 assert(searchCode.includes('completed in summer 2010') && searchCode.includes('surveyed in 2011'), 'Red Lake survey years must remain tied to their respective lake sections');
 assert(searchCode.includes('not yet integrated as FishMap map contours'), 'Red Lake source fallback must not imply that external bathymetry is rendered as FishMap contours');
 assert(searchCode.includes("if(!features.length){closeSheet();"), 'zero-match results must close a chooser from the previous query');
