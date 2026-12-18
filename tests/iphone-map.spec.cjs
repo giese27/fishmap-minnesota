@@ -64,7 +64,7 @@ test('iPhone map renders tiles and the main controls respond', async ({ page }) 
   await expect(page.locator('.leaflet-popup-content')).toContainText('verify conditions before travel');
   await expect(page.locator('.leaflet-popup-content')).not.toContainText('Seasonal ramp maintenance note');
 
-  await page.getByRole('button', { name: 'Map tools' }).click();
+  // Keep the Tools panel open; clicking its toggle again would close it.
   await expect(page.locator('.panel')).toHaveClass(/tools-open/);
 
   await page.locator('#sat').click();
