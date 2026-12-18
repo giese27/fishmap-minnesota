@@ -1,7 +1,12 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
+const vm = require('node:vm');
+
 
 const html = fs.readFileSync('index.html', 'utf8');
+const inlineScripts = [...html.matchAll(/<script>([\\s\\S]*?)<\\/script>/g)];
+assert(inlineScripts.length > 0, 'application inline script must exist');
+for (const match of inlineScripts) new vm.Script(match[1], { filename: 'index.html inline script' });
 const searchStart = html.indexOf("const search=document.getElementById('lakeSearch')");
 assert(searchStart >= 0, 'top-bar lake search handler must exist');
 const searchCode = html.slice(searchStart, html.indexOf("if('serviceWorker'", searchStart));
