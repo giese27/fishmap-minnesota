@@ -5,6 +5,7 @@ const html = fs.readFileSync('index.html', 'utf8');
 const searchStart = html.indexOf("const search=document.getElementById('lakeSearch')");
 assert(searchStart >= 0, 'top-bar lake search handler must exist');
 const searchCode = html.slice(searchStart, html.indexOf("if('serviceWorker'", searchStart));
+assert(searchCode.includes("search.addEventListener('input',()=>{closeSheet();clearTimeout(timer);"), 'a new top-bar query must dismiss any stale chooser before debounce or network completion');
 assert(searchCode.includes('outFields=LAKE_NAME,DOWLKNUM,CTY_NAME'), 'search must request county for disambiguation');
 assert(searchCode.includes('if(!features.length)'), 'zero matches must be handled explicitly');
 assert(searchCode.includes('if(features.length===1)'), 'a single match should focus directly');
