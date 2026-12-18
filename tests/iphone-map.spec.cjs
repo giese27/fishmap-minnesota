@@ -35,7 +35,12 @@ test('iPhone map renders tiles and the main controls respond', async ({ page }) 
   await page.getByRole('button', { name: 'Fishing journal' }).click();
   await expect(page.locator('#sheetContent')).toContainText('Fishing journal');
 
-  // Exercise the DNR access popup using a clearly labeled fixture record.
+  // Close the current sheet before returning to the tools panel; sheets intentionally sit above map tools.
+  await page.locator('#close').click();
+  await expect(page.locator('#sheet')).not.toHaveClass(/open/);
+  await expect(page.locator('.panel')).toHaveClass(/tools-open/);
+
+  // Exercise the DNR access popup using a clearly labeled ArcGIS REST fixture record.
   await page.route('**/struc_water_access_sites/FeatureServer/0/query**', route =>
     route.fulfill({
       status: 200,
@@ -53,10 +58,7 @@ test('iPhone map renders tiles and the main controls respond', async ({ page }) 
           { name: 'directions', type: 'esriFieldTypeString' }
         ],
         features: [{
-          type: 'Feature',
-          id: 1,
-          geometry: { x: -94.4, y: 46.1, spatialReference: { wkid: 4326 } },
-          properties: {
+          attributes: {
             objectid: 1,
             access_name: 'Test public access',
             lake_name: 'Test Lake',
@@ -65,11 +67,13 @@ test('iPhone map renders tiles and the main controls respond', async ({ page }) 
             administrator: 'DNR',
             alerts: 'Seasonal ramp maintenance note',
             directions: 'Test directions'
-          }
+          },
+          geometry: { x: -94.4, y: 46.1, spatialReference: { wkid: 4326 } }
         }]
       })
     })
   );
+  await page.locator('#access').scrollIntoViewIfNeeded();
   await page.locator('#access').click();
   const accessMarker = page.locator('#map .leaflet-interactive').last();
   await expect(accessMarker).toBeVisible();
