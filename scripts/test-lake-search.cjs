@@ -22,4 +22,8 @@ assert(searchCode.includes('data-top-lake'), 'each result must have a selectable
 assert(searchCode.includes("addEventListener('click'"), 'result selection must use native keyboard-operable buttons');
 assert(searchCode.includes('lakeRepresentativePoint(feature.geometry)'), 'selection must focus the chosen feature geometry');
 assert(searchCode.includes('a.CTY_NAME'), 'selected lake details must include county when available');
+assert(html.includes("function validDOW(value)"), 'DOW IDs must be validated rather than fabricated');
+assert(!html.includes("String(a.dowlknum||'').padStart(8,'0')"), 'missing DOW IDs must never be padded into fake identifiers');
+assert(html.includes('DOW ID not supplied by DNR'), 'missing DOW IDs must be clearly labeled');
+
 console.log('Lake search regression checks passed: zero, one, and multiple matches; county; selectable results.');
