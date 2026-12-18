@@ -25,5 +25,17 @@ assert(searchCode.includes('a.CTY_NAME'), 'selected lake details must include co
 assert(html.includes("function validDOW(value)"), 'DOW IDs must be validated rather than fabricated');
 assert(!html.includes("String(a.dowlknum||'').padStart(8,'0')"), 'missing DOW IDs must never be padded into fake identifiers');
 assert(html.includes('DOW ID not supplied by DNR'), 'missing DOW IDs must be clearly labeled');
+assert(html.includes("const ll=L.latLng(point[1],point[0]),id=validDOW(a.DOWLKNUM)"), 'top-bar single-result flow must validate nullable DOW IDs');
+assert(searchCode.includes("id=validDOW(a.DOWLKNUM)"), 'multiple-match chooser must validate nullable DOW IDs');
+assert(!searchCode.includes("String(a.DOWLKNUM||'').padStart(8,'0')"), 'top-bar search must not fabricate 00000000');
+assert(searchCode.includes("id?'DOW ID: '"), 'LakeFinder link must be conditional on a valid DOW ID');
+const validator = html.match(/function validDOW\\(value\\)\\{[^}]+\\}/);
+assert(validator, 'shared DOW validator must exist');
+const validDOW = vm.runInNewContext('(' + validator[0].replace('function validDOW', 'function') + ')');
+assert.equal(validDOW(null), null, 'null DOW IDs stay missing');
+assert.equal(validDOW(''), null, 'empty DOW IDs stay missing');
+assert.equal(validDOW('00000000'), null, 'placeholder zero ID is rejected');
+assert.equal(validDOW('04013500'), '04013500', 'valid leading-zero DOW IDs are preserved');
+assert.equal(validDOW('4013500'), null, 'short DOW IDs are rejected');
 
 console.log('Lake search regression checks passed: zero, one, and multiple matches; county; selectable results.');
