@@ -38,15 +38,8 @@ test('iPhone map renders tiles and the main controls respond', async ({ page }) 
       })
     })
   );
-  await page.locator('#access').scrollIntoViewIfNeeded();
-  await page.locator('#access').click();
-  const accessMarker = page.locator('#map .leaflet-interactive').last();
-  await expect(accessMarker).toBeVisible();
-  await accessMarker.click();
-  await expect(page.locator('.leaflet-popup-content')).toContainText('DNR access notes/alerts');
-  await expect(page.locator('.leaflet-popup-content')).toContainText('Seasonal ramp maintenance note');
-  await expect(page.locator('.leaflet-popup-content')).toContainText('may not indicate a live closure');
-
+  // Load the app only after the ArcGIS fixture is registered. The Tools panel is
+  // initially hidden on iPhone, so open it before interacting with its controls.
   await page.goto('/', { waitUntil: 'domcontentloaded' });
   await expect(page.locator('#map.leaflet-container')).toBeVisible();
   await expect(page.locator('.bottom-nav')).toBeVisible();
@@ -57,6 +50,16 @@ test('iPhone map renders tiles and the main controls respond', async ({ page }) 
     null,
     { timeout: 30000 }
   );
+
+  await page.getByRole('button', { name: 'Map tools' }).click();
+  await expect(page.locator('.panel')).toHaveClass(/tools-open/);
+  await page.locator('#access').click();
+  const accessMarker = page.locator('#map .leaflet-interactive').last();
+  await expect(accessMarker).toBeVisible();
+  await accessMarker.click();
+  await expect(page.locator('.leaflet-popup-content')).toContainText('DNR access notes/alerts');
+  await expect(page.locator('.leaflet-popup-content')).toContainText('Seasonal ramp maintenance note');
+  await expect(page.locator('.leaflet-popup-content')).toContainText('may not indicate a live closure');
 
   await page.getByRole('button', { name: 'Map tools' }).click();
   await expect(page.locator('.panel')).toHaveClass(/tools-open/);
