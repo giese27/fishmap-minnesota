@@ -2,13 +2,16 @@ const { test, expect } = require('@playwright/test');
 
 test('iPhone map renders tiles and the main controls respond', async ({ page }) => {
   const pageErrors = [];
+  const accessRequests = [];
   page.on('pageerror', error => pageErrors.push(error.message));
 
 
   // Intercept every request to the access layer, including Esri Leaflet's
   // metadata handshake and query request. Never let CI fall through to live DNR.
-  await page.route('**/struc_water_access_sites/FeatureServer/**', async route => {
-    const url = new URL(route.request().url());
+  await page.route(/struc_water_access_sites\/FeatureServer/i, async route => {
+    const requestUrl = route.request().url();
+    const url = new URL(requestUrl);
+    accessRequests.push({ method: route.request().method(), url: requestUrl });
     if (/\/query\/?$/i.test(url.pathname)) {
       return route.fulfill({
         status: 200,
@@ -122,6 +125,9 @@ test('iPhone map renders tiles and the main controls respond', async ({ page }) 
   await expect(accessPopup).toContainText('Test public access');
   await expect(accessPopup).toContainText('Seasonal ramp maintenance note');
   await expect(accessPopup).toContainText('Official MN DNR public water access dataset');
+  expect(accessRequests.length, 'all access-service traffic must be served by the fixture').toBeGreaterThan(0);
+  expect(accessRequests.some(request => /\/query\/?(?:\\?|$)/i.test(request.url)),
+    'the ArcGIS feature query must be intercepted').toBe(true);
 
   // Keep the Tools panel open; clicking its toggle again would close it.
   await expect(page.locator('.panel')).toHaveClass(/tools-open/);
