@@ -112,8 +112,11 @@ test('iPhone map renders tiles and the main controls respond', async ({ page }) 
   await page.locator('#gps').click();
   const gpsMarker = page.locator('#map .leaflet-gps-pane .leaflet-interactive');
   await expect(gpsMarker).toHaveCount(1);
+  // The location fix includes one accuracy-radius overlay as well as one position marker.
+  await expect(page.locator('#map .leaflet-gps-pane path')).toHaveCount(2);
   await page.locator('#gps').click();
   await expect(gpsMarker).toHaveCount(1);
+  await expect(page.locator('#map .leaflet-gps-pane path')).toHaveCount(2);
 
   await page.locator('#access').click();
   const accessPane = page.locator('#map .leaflet-access-pane');
