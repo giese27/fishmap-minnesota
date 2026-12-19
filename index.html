@@ -32,13 +32,24 @@ const targets=features.map((feature,i)=>({feature,index:i,target:document.getEle
 if(!lakeIds.length){targets.forEach(({target})=>{if(target)target.innerHTML='<small>Actual fish survey date not listed in the DNR survey table.</small>'})}
 else try{
  const surveyParams=new URLSearchParams({where:'fw_id IN ('+lakeIds.join(',')+')',outFields:'fw_id,srv_date,srvtyp_des,survey_url,cpue,srv_status,survey_id',returnGeometry:'false',orderByFields:'srv_date DESC',resultRecordCount:'2000',f:'json'});
- const surveyResponse=await fetch('https://enterprise.gisdata.mn.gov/aghost/rest/services/us_mn_state_dnr/env_lakes_surveyed_by_mndnr/FeatureServer/1/query?'+surveyParams);
- if(!surveyResponse.ok)throw new Error('Survey records unavailable');
- const surveyData=await surveyResponse.json();
- if(requestSequence!==surveySearchSequence)return;
- if(surveyData.error)throw new Error(surveyData.error.message||'Survey query error');
+ const surveyUrl='https://enterprise.gisdata.mn.gov/aghost/rest/services/us_mn_state_dnr/env_lakes_surveyed_by_mndnr/FeatureServer/1/query?';
+ const surveyRows=[];
+ let resultOffset=0,hasMore=true;
+ while(hasMore){
+  const pageParams=new URLSearchParams(surveyParams);
+  if(resultOffset)pageParams.set('resultOffset',String(resultOffset));
+  const surveyResponse=await fetch(surveyUrl+pageParams);
+  if(!surveyResponse.ok)throw new Error('Survey records unavailable');
+  const surveyData=await surveyResponse.json();
+  if(requestSequence!==surveySearchSequence)return;
+  if(surveyData.error)throw new Error(surveyData.error.message||'Survey query error');
+  const pageRows=surveyData.features||[];
+  surveyRows.push(...pageRows);
+  hasMore=Boolean(surveyData.exceededTransferLimit)&&pageRows.length>0;
+  resultOffset+=pageRows.length;
+ }
  const recordsByLake=new Map();
- (surveyData.features||[]).forEach(row=>{const r=row.attributes||{},id=Number(r.fw_id);if(!Number.isSafeInteger(id)||!lakeIds.includes(id)||r.srv_date===null||r.srv_date===undefined)return;if(!recordsByLake.has(id))recordsByLake.set(id,[]);recordsByLake.get(id).push(r)});
+ surveyRows.forEach(row=>{const r=row.attributes||{},id=Number(r.fw_id);if(!Number.isSafeInteger(id)||!lakeIds.includes(id)||r.srv_date===null||r.srv_date===undefined)return;if(!recordsByLake.has(id))recordsByLake.set(id,[]);recordsByLake.get(id).push(r)});
  targets.forEach(({target,fwId})=>{
   if(requestSequence!==surveySearchSequence||!target||!target.isConnected)return;
   if(!Number.isSafeInteger(fwId)||fwId<=0){target.innerHTML='<small>Actual fish survey date not listed in the DNR survey table.</small>';return}
