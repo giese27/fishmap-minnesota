@@ -17,21 +17,12 @@ test('iPhone map renders tiles and the main controls respond', async ({ page }) 
         status: 200,
         contentType: 'application/json',
         body: JSON.stringify({
-          objectIdFieldName: 'objectid',
-          geometryType: 'esriGeometryPoint',
-          spatialReference: { wkid: 4326 },
-          fields: [
-            { name: 'objectid', type: 'esriFieldTypeOID' },
-            { name: 'access_name', type: 'esriFieldTypeString' },
-            { name: 'lake_name', type: 'esriFieldTypeString' },
-            { name: 'county_name', type: 'esriFieldTypeString' },
-            { name: 'launch_type', type: 'esriFieldTypeString' },
-            { name: 'administrator', type: 'esriFieldTypeString' },
-            { name: 'alerts', type: 'esriFieldTypeString' },
-            { name: 'directions', type: 'esriFieldTypeString' }
-          ],
+          type: 'FeatureCollection',
           features: [{
-            attributes: {
+            type: 'Feature',
+            id: 1,
+            geometry: { type: 'Point', coordinates: [-94.4, 46.1] },
+            properties: {
               objectid: 1,
               access_name: 'Test public access',
               lake_name: 'Test Lake',
@@ -40,8 +31,7 @@ test('iPhone map renders tiles and the main controls respond', async ({ page }) 
               administrator: 'DNR',
               alerts: 'Seasonal ramp maintenance note',
               directions: 'Test directions'
-            },
-            geometry: { x: -94.4, y: 46.1, spatialReference: { wkid: 4326 } }
+            }
           }]
         })
       });
