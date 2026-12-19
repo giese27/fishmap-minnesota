@@ -5,7 +5,7 @@ test('iPhone map renders tiles and the main controls respond', async ({ page }) 
   const accessRequests = [];
   const accessNetworkRequests = [];
   page.on('request', request => {
-    if (request.url().includes('/struc_water_access_sites/FeatureServer')) accessNetworkRequests.push(request.url());
+    if (request.url().includes('/struc_water_access_sites/FeatureServer')) accessNetworkRequests.push({ method: request.method(), url: request.url() });
   });
   page.on('pageerror', error => pageErrors.push(error.message));
 
@@ -136,12 +136,13 @@ test('iPhone map renders tiles and the main controls respond', async ({ page }) 
   await expect(accessMarker).toBeVisible();
   await accessMarker.click();
   const accessPopup = page.locator('.leaflet-popup-content');
-  await expect(accessPopup).toContainText('Test public access');
+  await expect(accessPopup.locator('b')).toHaveText('Test public access');
   await expect(accessPopup).toContainText('Seasonal ramp maintenance note');
   await expect(accessPopup).toContainText('Official MN DNR public water access dataset');
   expect(accessRequests.length, 'the access fixture must intercept service traffic').toBeGreaterThan(0);
   expect(accessNetworkRequests.length, 'the app must request the DNR access service').toBeGreaterThan(0);
-  expect(accessRequests.map(request => request.url).sort(), 'every DNR access request must be intercepted; no live request may escape').toEqual(accessNetworkRequests.sort());
+  const requestKey = request => request.method + ' ' + request.url;
+  expect(accessRequests.map(requestKey).sort(), 'every DNR access request must be intercepted with the same method; no live request may escape').toEqual(accessNetworkRequests.map(requestKey).sort());
   expect(accessRequests.some(request => /\/query\/?$/i.test(new URL(request.url).pathname)),
     'the ArcGIS feature query must be intercepted').toBe(true);
 
