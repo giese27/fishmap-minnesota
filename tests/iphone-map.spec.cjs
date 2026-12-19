@@ -82,6 +82,7 @@ test('iPhone map renders tiles and the main controls respond', async ({ page }) 
   await page.goto('/', { waitUntil: 'domcontentloaded' });
   await expect(page.locator('#map.leaflet-container')).toBeVisible();
   await expect(page.locator('.bottom-nav')).toBeVisible();
+  await expect(page.getByRole('searchbox', { name: 'Search Minnesota lakes or places' })).toBeVisible();
 
   // Keep Leaflet zoom controls above the fixed five-button mobile navigation.
   const zoomControl = page.locator('#map .leaflet-control-zoom');
