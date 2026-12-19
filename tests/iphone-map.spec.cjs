@@ -118,7 +118,10 @@ test('iPhone map renders tiles and the main controls respond', async ({ page }) 
   const accessPane = page.locator('#map .leaflet-access-pane');
   await expect(accessPane).toBeAttached();
   await expect.poll(() => accessPane.evaluate(el => Number(getComputedStyle(el).zIndex))).toBe(650);
-  const accessMarker = accessPane.locator('.fishmap-access-marker');
+  // Leaflet's SVG renderer may omit the custom className option on some WebKit builds;
+  // the dedicated pane is the stable discriminator, so scope the interactive path to it.
+  const accessMarker = accessPane.locator('path.leaflet-interactive');
+  await expect(accessMarker).toHaveCount(1);
   await expect(accessMarker).toBeVisible();
   await accessMarker.click();
   const accessPopup = page.locator('.leaflet-popup-content');
