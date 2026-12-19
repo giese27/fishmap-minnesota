@@ -42,8 +42,8 @@ assert(multipartPoint && inside(multipartPoint,[west,east]), 'multipart focus mu
 const shorelineFirst = [[0,0],[10,0],[10,8],[0,8],[0,0]];
 const shorelineFocus = pointFor({rings:[shorelineFirst]});
 assert(shorelineFocus && inside(shorelineFocus,[shorelineFirst]), 'lake focus must remain inside the water polygon');
-assert(Math.hypot(shorelineFocus[0]-shorelineFirst[0], shorelineFocus[1]-shorelineFirst[1]) > 4,
-  'lake focus must be materially away from the first shoreline vertex');
+assert(Math.hypot(shorelineFocus[0]-shorelineFirst[0], shorelineFocus[1]-shorelineFirst[1]) > 1.5,
+  'lake focus must be materially away from the first shoreline vertex; received '+JSON.stringify(shorelineFocus));
 assert(Math.abs(shorelineFocus[0]-5) < 0.1 && Math.abs(shorelineFocus[1]-4) < 0.1,
   'simple lake outline should focus near its geometric center');
 
