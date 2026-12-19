@@ -149,6 +149,12 @@ test('iPhone map renders tiles and the main controls respond', async ({ page }) 
 
 
 
+  await page.context().setOffline(true);
+  await expect(page.locator('#networkStatus')).toContainText('Offline');
+  await expect(page.locator('#networkStatus')).toContainText('live maps and DNR layers need internet');
+  await page.context().setOffline(false);
+  await expect(page.locator('#networkStatus')).toContainText('Online');
+
   expect(pageErrors, 'uncaught browser JavaScript errors').toEqual([]);
   await page.screenshot({ path: 'playwright-report/iphone-map.png', fullPage: true });
 });
