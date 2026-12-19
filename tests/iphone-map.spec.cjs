@@ -3,6 +3,10 @@ const { test, expect } = require('@playwright/test');
 test('iPhone map renders tiles and the main controls respond', async ({ page }) => {
   const pageErrors = [];
   const accessRequests = [];
+  const accessNetworkRequests = [];
+  page.on('request', request => {
+    if (/struc_water_access_sites\\/FeatureServer/i.test(request.url())) accessNetworkRequests.push(request.url());
+  });
   page.on('pageerror', error => pageErrors.push(error.message));
 
 
@@ -16,14 +20,23 @@ test('iPhone map renders tiles and the main controls respond', async ({ page }) 
     if (/\/query\/?$/i.test(url.pathname)) {
       return route.fulfill({
         status: 200,
-        contentType: 'application/geo+json',
+        contentType: 'application/json',
         body: JSON.stringify({
-          type: 'FeatureCollection',
+          objectIdFieldName: 'objectid',
+          geometryType: 'esriGeometryPoint',
+          spatialReference: { wkid: 4326 },
+          fields: [
+            { name: 'objectid', type: 'esriFieldTypeOID', alias: 'Object ID' },
+            { name: 'access_name', type: 'esriFieldTypeString', alias: 'Access name', length: 255 },
+            { name: 'lake_name', type: 'esriFieldTypeString', alias: 'Lake', length: 255 },
+            { name: 'county_name', type: 'esriFieldTypeString', alias: 'County', length: 80 },
+            { name: 'launch_type', type: 'esriFieldTypeString', alias: 'Launch type', length: 120 },
+            { name: 'administrator', type: 'esriFieldTypeString', alias: 'Administrator', length: 120 },
+            { name: 'alerts', type: 'esriFieldTypeString', alias: 'Alerts', length: 500 },
+            { name: 'directions', type: 'esriFieldTypeString', alias: 'Directions', length: 500 }
+          ],
           features: [{
-            type: 'Feature',
-            id: 1,
-            geometry: { type: 'Point', coordinates: [-94.4, 46.1] },
-            properties: {
+            attributes: {
               objectid: 1,
               access_name: 'Test public access',
               lake_name: 'Test Lake',
@@ -32,7 +45,8 @@ test('iPhone map renders tiles and the main controls respond', async ({ page }) 
               administrator: 'DNR',
               alerts: 'Seasonal ramp maintenance note',
               directions: 'Test directions'
-            }
+            },
+            geometry: { x: -94.4, y: 46.1, spatialReference: { wkid: 4326 } }
           }]
         })
       });
@@ -125,7 +139,9 @@ test('iPhone map renders tiles and the main controls respond', async ({ page }) 
   await expect(accessPopup).toContainText('Test public access');
   await expect(accessPopup).toContainText('Seasonal ramp maintenance note');
   await expect(accessPopup).toContainText('Official MN DNR public water access dataset');
-  expect(accessRequests.length, 'all access-service traffic must be served by the fixture').toBeGreaterThan(0);
+  expect(accessRequests.length, 'the access fixture must intercept service traffic').toBeGreaterThan(0);
+  expect(accessNetworkRequests.length, 'the app must request the DNR access service').toBeGreaterThan(0);
+  expect(accessRequests.map(request => request.url).sort(), 'every DNR access request must be intercepted; no live request may escape').toEqual(accessNetworkRequests.sort());
   expect(accessRequests.some(request => /\/query\/?$/i.test(new URL(request.url).pathname)),
     'the ArcGIS feature query must be intercepted').toBe(true);
 
