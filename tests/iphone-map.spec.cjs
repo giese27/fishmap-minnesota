@@ -118,7 +118,7 @@ test('iPhone map renders tiles and the main controls respond', async ({ page }) 
   const accessPane = page.locator('#map .leaflet-access-pane');
   await expect(accessPane).toBeAttached();
   await expect.poll(() => accessPane.evaluate(el => Number(getComputedStyle(el).zIndex))).toBe(650);
-  const accessMarker = accessPane.locator('.leaflet-interactive').last();
+  const accessMarker = accessPane.locator('.fishmap-access-marker');
   await expect(accessMarker).toBeVisible();
   await accessMarker.click();
   const accessPopup = page.locator('.leaflet-popup-content');
@@ -126,7 +126,7 @@ test('iPhone map renders tiles and the main controls respond', async ({ page }) 
   await expect(accessPopup).toContainText('Seasonal ramp maintenance note');
   await expect(accessPopup).toContainText('Official MN DNR public water access dataset');
   expect(accessRequests.length, 'all access-service traffic must be served by the fixture').toBeGreaterThan(0);
-  expect(accessRequests.some(request => /\/query\/?(?:\\?|$)/i.test(request.url)),
+  expect(accessRequests.some(request => /\/query\/?$/i.test(new URL(request.url).pathname)),
     'the ArcGIS feature query must be intercepted').toBe(true);
 
   // Keep the Tools panel open; clicking its toggle again would close it.
