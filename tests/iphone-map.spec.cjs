@@ -5,39 +5,73 @@ test('iPhone map renders tiles and the main controls respond', async ({ page }) 
   page.on('pageerror', error => pageErrors.push(error.message));
 
 
-  // Exercise the DNR access popup using a clearly labeled ArcGIS REST fixture record.
-  await page.route('**/struc_water_access_sites/FeatureServer/0/query**', route =>
-    route.fulfill({
+  // Intercept every request to the access layer, including Esri Leaflet's
+  // metadata handshake and query request. Never let CI fall through to live DNR.
+  await page.route('**/struc_water_access_sites/FeatureServer/**', async route => {
+    const url = new URL(route.request().url());
+    if (url.pathname.endsWith('/query')) {
+      return route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          objectIdFieldName: 'objectid',
+          fields: [
+            { name: 'objectid', type: 'esriFieldTypeOID' },
+            { name: 'access_name', type: 'esriFieldTypeString' },
+            { name: 'lake_name', type: 'esriFieldTypeString' },
+            { name: 'county_name', type: 'esriFieldTypeString' },
+            { name: 'launch_type', type: 'esriFieldTypeString' },
+            { name: 'administrator', type: 'esriFieldTypeString' },
+            { name: 'alerts', type: 'esriFieldTypeString' },
+            { name: 'directions', type: 'esriFieldTypeString' }
+          ],
+          features: [{
+            attributes: {
+              objectid: 1,
+              access_name: 'Test public access',
+              lake_name: 'Test Lake',
+              county_name: 'Wright',
+              launch_type: 'Concrete ramp',
+              administrator: 'DNR',
+              alerts: 'Seasonal ramp maintenance note',
+              directions: 'Test directions'
+            },
+            geometry: { x: -94.4, y: 46.1, spatialReference: { wkid: 4326 } }
+          }]
+        })
+      });
+    }
+    return route.fulfill({
       status: 200,
       contentType: 'application/json',
       body: JSON.stringify({
-        objectIdFieldName: 'objectid',
+        id: 0,
+        name: 'Water Access Sites',
+        type: 'Feature Layer',
+        displayField: 'access_name',
+        objectIdField: 'objectid',
+        geometryType: 'esriGeometryPoint',
+        spatialReference: { wkid: 4326 },
         fields: [
-          { name: 'objectid', type: 'esriFieldTypeOID' },
-          { name: 'access_name', type: 'esriFieldTypeString' },
-          { name: 'lake_name', type: 'esriFieldTypeString' },
-          { name: 'county_name', type: 'esriFieldTypeString' },
-          { name: 'launch_type', type: 'esriFieldTypeString' },
-          { name: 'administrator', type: 'esriFieldTypeString' },
-          { name: 'alerts', type: 'esriFieldTypeString' },
-          { name: 'directions', type: 'esriFieldTypeString' }
+          { name: 'objectid', type: 'esriFieldTypeOID', alias: 'Object ID' },
+          { name: 'access_name', type: 'esriFieldTypeString', alias: 'Access name', length: 255 },
+          { name: 'lake_name', type: 'esriFieldTypeString', alias: 'Lake', length: 255 },
+          { name: 'county_name', type: 'esriFieldTypeString', alias: 'County', length: 80 },
+          { name: 'launch_type', type: 'esriFieldTypeString', alias: 'Launch type', length: 120 },
+          { name: 'administrator', type: 'esriFieldTypeString', alias: 'Administrator', length: 120 },
+          { name: 'alerts', type: 'esriFieldTypeString', alias: 'Alerts', length: 500 },
+          { name: 'directions', type: 'esriFieldTypeString', alias: 'Directions', length: 500 }
         ],
-        features: [{
-          attributes: {
-            objectid: 1,
-            access_name: 'Test public access',
-            lake_name: 'Test Lake',
-            county_name: 'Wright',
-            launch_type: 'Concrete ramp',
-            administrator: 'DNR',
-            alerts: 'Seasonal ramp maintenance note',
-            directions: 'Test directions'
-          },
-          geometry: { x: -94.4, y: 46.1, spatialReference: { wkid: 4326 } }
-        }]
+        capabilities: 'Query',
+        maxRecordCount: 2000,
+        advancedQueryCapabilities: { supportsPagination: true },
+        extent: {
+          xmin: -95, ymin: 45, xmax: -93, ymax: 47,
+          spatialReference: { wkid: 4326 }
+        }
       })
-    })
-  );
+    });
+  });
   // Load the app only after the ArcGIS fixture is registered. The Tools panel is
   // initially hidden on iPhone, so open it before interacting with its controls.
   await page.goto('/', { waitUntil: 'domcontentloaded' });
@@ -82,12 +116,10 @@ test('iPhone map renders tiles and the main controls respond', async ({ page }) 
   const accessMarker = accessPane.locator('.leaflet-interactive').last();
   await expect(accessMarker).toBeVisible();
   await accessMarker.click();
-  // The live layer can legitimately return a site with no alert. Verify the
-  // stable safety caveat instead of requiring test-only alert text from a fixture
-  // that Esri Leaflet may bypass during its metadata/query handshake.
-  await expect(page.locator('.leaflet-popup-content')).toContainText('Official MN DNR public water access dataset');
-  await expect(page.locator('.leaflet-popup-content')).toContainText('verify conditions before travel');
-  await expect(page.locator('.leaflet-popup-content')).not.toContainText('Seasonal ramp maintenance note');
+  const accessPopup = page.locator('.leaflet-popup-content');
+  await expect(accessPopup).toContainText('Test public access');
+  await expect(accessPopup).toContainText('Seasonal ramp maintenance note');
+  await expect(accessPopup).toContainText('Official MN DNR public water access dataset');
 
   // Keep the Tools panel open; clicking its toggle again would close it.
   await expect(page.locator('.panel')).toHaveClass(/tools-open/);
