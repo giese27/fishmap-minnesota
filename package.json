@@ -5,7 +5,8 @@
     "test:geometry": "node scripts/test-lake-point.cjs",
     "test:search": "node scripts/test-lake-search.cjs",
     "test:browser": "playwright test",
-    "test": "npm run test:geometry && npm run test:search && npm run test:browser"
+    "test": "npm run test:geometry && npm run test:search && npm run test:surveys && npm run test:browser",
+    "test:surveys": "node scripts/test-survey-pagination.cjs"
   },
   "devDependencies": {
     "@playwright/test": "1.56.1"
