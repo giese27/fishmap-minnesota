@@ -153,6 +153,10 @@ test('iPhone map renders tiles and the main controls respond', async ({ page }) 
   await expect(page.locator('#message')).toContainText('Street basemap');
   await page.locator('#bath').click();
   await expect(page.locator('#message')).toContainText('DNR bathymetry overlay hidden');
+  await page.locator('#bath').click();
+  await expect(page.locator('#message')).toContainText('Official MN DNR lake water and depth contours shown where mapped');
+  await page.locator('#bath').click();
+  await expect(page.locator('#message')).toContainText('DNR bathymetry overlay hidden');
   await page.locator('#measure').click();
   await expect(page.locator('#message')).toContainText('Tap map points to measure');
 
