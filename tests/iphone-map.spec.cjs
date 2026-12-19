@@ -9,12 +9,14 @@ test('iPhone map renders tiles and the main controls respond', async ({ page }) 
   // metadata handshake and query request. Never let CI fall through to live DNR.
   await page.route('**/struc_water_access_sites/FeatureServer/**', async route => {
     const url = new URL(route.request().url());
-    if (url.pathname.endsWith('/query')) {
+    if (/\/query\/?$/i.test(url.pathname)) {
       return route.fulfill({
         status: 200,
         contentType: 'application/json',
         body: JSON.stringify({
           objectIdFieldName: 'objectid',
+          geometryType: 'esriGeometryPoint',
+          spatialReference: { wkid: 4326 },
           fields: [
             { name: 'objectid', type: 'esriFieldTypeOID' },
             { name: 'access_name', type: 'esriFieldTypeString' },
