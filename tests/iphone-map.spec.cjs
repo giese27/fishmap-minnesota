@@ -53,9 +53,9 @@ test('iPhone map renders tiles and the main controls respond', async ({ page }) 
   expect(zoomBox).not.toBeNull();
   expect(navBox).not.toBeNull();
   expect(zoomBox.y + zoomBox.height).toBeLessThan(navBox.y);
-  const zoomBefore = await page.locator('#map').evaluate(el => Number(el.dataset.zoom || 6));
+  const zoomBefore = await page.locator('#map').evaluate(el => Number(el.dataset.zoom));
   await page.locator('#map .leaflet-control-zoom-in').click();
-  await expect.poll(() => page.locator('#map').evaluate(el => Number(el.dataset.zoom || 7))).toBeGreaterThan(zoomBefore);
+  await expect.poll(() => page.locator('#map').evaluate(el => Number(el.dataset.zoom))).toBe(zoomBefore + 1);
 
 
   // A real tile image must load; an initialized but empty Leaflet canvas is not enough.
