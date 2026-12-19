@@ -5,7 +5,7 @@ test('iPhone map renders tiles and the main controls respond', async ({ page }) 
   const accessRequests = [];
   const accessNetworkRequests = [];
   page.on('request', request => {
-    if (/struc_water_access_sites\\/FeatureServer/i.test(request.url())) accessNetworkRequests.push(request.url());
+    if (request.url().includes('/struc_water_access_sites/FeatureServer')) accessNetworkRequests.push(request.url());
   });
   page.on('pageerror', error => pageErrors.push(error.message));
 
