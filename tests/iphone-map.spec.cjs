@@ -13,7 +13,32 @@ test('iPhone map renders tiles and the main controls respond', async ({ page }) 
     const url = new URL(requestUrl);
     accessRequests.push({ method: route.request().method(), url: requestUrl });
     if (/\/query\/?$/i.test(url.pathname)) {
+      // Esri Leaflet requests GeoJSON for FeatureLayer queries. Keep metadata
+      // in ArcGIS JSON, but answer the feature query in its requested format.
       return route.fulfill({
+        status: 200,
+        contentType: 'application/geo+json',
+        body: JSON.stringify({
+          type: 'FeatureCollection',
+          features: [{
+            type: 'Feature',
+            id: 1,
+            geometry: { type: 'Point', coordinates: [-94.4, 46.1] },
+            properties: {
+              objectid: 1,
+              access_name: 'Test public access',
+              lake_name: 'Test Lake',
+              county_name: 'Wright',
+              launch_type: 'Concrete ramp',
+              administrator: 'DNR',
+              alerts: 'Seasonal ramp maintenance note',
+              directions: 'Test directions'
+            }
+          }]
+        })
+      });
+    }
+    return route.fulfill({
         status: 200,
         contentType: 'application/json',
         body: JSON.stringify({
