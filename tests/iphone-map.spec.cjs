@@ -8,12 +8,12 @@ test('iPhone map renders tiles and the main controls respond', async ({ page }) 
 
   // Intercept every request to the access layer, including Esri Leaflet's
   // metadata handshake and query request. Never let CI fall through to live DNR.
-  await page.route(/struc_water_access_sites\\/FeatureServer/i, async route => {
+  await page.route(/struc_water_access_sites\/FeatureServer/i, async route => {
     const requestUrl = route.request().url();
     const url = new URL(requestUrl);
     accessRequests.push({ method: route.request().method(), url: requestUrl });
 
-    if (/\\/query\\/?$/i.test(url.pathname)) {
+    if (/\/query\/?$/i.test(url.pathname)) {
       return route.fulfill({
         status: 200,
         contentType: 'application/geo+json',
