@@ -36,5 +36,16 @@ const east = [[8,0],[10,0],[10,2],[8,2],[8,0]];
 const multipartPoint = pointFor({rings:[west,east],centroid:{x:5,y:1}});
 assert(multipartPoint && inside(multipartPoint,[west,east]), 'multipart focus must lie in one component');
 
+
+// A typical lake polygon must focus on the water, not its first shoreline vertex.
+// This reproduces the DNR outline-layer case where returnCentroid is unsupported.
+const shorelineFirst = [[0,0],[10,0],[10,8],[0,8],[0,0]];
+const shorelineFocus = pointFor({rings:[shorelineFirst]});
+assert(shorelineFocus && inside(shorelineFocus,[shorelineFirst]), 'lake focus must remain inside the water polygon');
+assert(Math.hypot(shorelineFocus[0]-shorelineFirst[0], shorelineFocus[1]-shorelineFirst[1]) > 4,
+  'lake focus must be materially away from the first shoreline vertex');
+assert(Math.abs(shorelineFocus[0]-5) < 0.1 && Math.abs(shorelineFocus[1]-4) < 0.1,
+  'simple lake outline should focus near its geometric center');
+
 assert.equal(pointFor({rings:[]}), null, 'missing polygon rings must return null');
 console.log('Lake representative-point tests passed: concave, hole, multipart, missing geometry.');
