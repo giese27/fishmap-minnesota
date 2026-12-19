@@ -46,7 +46,7 @@ async function fetchSurveyHistory(lakeIds,requestSequence,isCurrent,fetchImpl=fe
  }
  return rows;
 }
-function validDOW(value){const id=String(value??'').trim();return /^\\d{8}$/.test(id)&&id!=='00000000'?id:null}
+function validDOW(value){const id=String(value??'').trim();return /^\d{8}$/.test(id)&&id!=='00000000'?id:null}
 let surveySearchSequence=0;
 async function searchSurveyLakes(term){
  const requestSequence=++surveySearchSequence,q=term.trim().replace(/'/g,"''"),box=document.getElementById('lakeResults');
