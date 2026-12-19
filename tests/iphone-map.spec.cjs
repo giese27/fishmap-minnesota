@@ -17,12 +17,21 @@ test('iPhone map renders tiles and the main controls respond', async ({ page }) 
         status: 200,
         contentType: 'application/json',
         body: JSON.stringify({
-          type: 'FeatureCollection',
+          objectIdFieldName: 'objectid',
+          geometryType: 'esriGeometryPoint',
+          spatialReference: { wkid: 4326 },
+          fields: [
+            { name: 'objectid', type: 'esriFieldTypeOID', alias: 'Object ID' },
+            { name: 'access_name', type: 'esriFieldTypeString', alias: 'Access name', length: 255 },
+            { name: 'lake_name', type: 'esriFieldTypeString', alias: 'Lake', length: 255 },
+            { name: 'county_name', type: 'esriFieldTypeString', alias: 'County', length: 80 },
+            { name: 'launch_type', type: 'esriFieldTypeString', alias: 'Launch type', length: 120 },
+            { name: 'administrator', type: 'esriFieldTypeString', alias: 'Administrator', length: 120 },
+            { name: 'alerts', type: 'esriFieldTypeString', alias: 'Alerts', length: 500 },
+            { name: 'directions', type: 'esriFieldTypeString', alias: 'Directions', length: 500 }
+          ],
           features: [{
-            type: 'Feature',
-            id: 1,
-            geometry: { type: 'Point', coordinates: [-94.4, 46.1] },
-            properties: {
+            attributes: {
               objectid: 1,
               access_name: 'Test public access',
               lake_name: 'Test Lake',
@@ -31,7 +40,8 @@ test('iPhone map renders tiles and the main controls respond', async ({ page }) 
               administrator: 'DNR',
               alerts: 'Seasonal ramp maintenance note',
               directions: 'Test directions'
-            }
+            },
+            geometry: { x: -94.4, y: 46.1, spatialReference: { wkid: 4326 } }
           }]
         })
       });
