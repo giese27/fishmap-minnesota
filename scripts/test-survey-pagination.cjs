@@ -14,7 +14,7 @@ const response = (features, exceededTransferLimit = false) => ({ ok: true, json:
   const requests = [];
   const pages = [response([row(1), row(2)], true), response([row(3)], false)];
   const rows = await fetchSurveyHistory([10, 20], 7, () => true, async url => { requests.push(new URL(url)); return pages.shift(); });
-  assert.deepEqual(rows.map(r => r.attributes.survey_id), [1, 2, 3], 'all pages are aggregated once in order');
+  assert.deepEqual(Array.from(rows, r => r.attributes.survey_id), [1, 2, 3], 'all pages are aggregated once in order');
   assert.equal(requests.length, 2, 'two pages require exactly two requests');
   assert.equal(requests[0].searchParams.get('resultOffset'), null, 'first page uses the default offset');
   assert.equal(requests[1].searchParams.get('resultOffset'), '2', 'next offset advances by the actual page length');
