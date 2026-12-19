@@ -8,13 +8,12 @@ test('iPhone map renders tiles and the main controls respond', async ({ page }) 
 
   // Intercept every request to the access layer, including Esri Leaflet's
   // metadata handshake and query request. Never let CI fall through to live DNR.
-  await page.route(/struc_water_access_sites\/FeatureServer/i, async route => {
+  await page.route(/struc_water_access_sites\\/FeatureServer/i, async route => {
     const requestUrl = route.request().url();
     const url = new URL(requestUrl);
     accessRequests.push({ method: route.request().method(), url: requestUrl });
-    if (/\/query\/?$/i.test(url.pathname)) {
-      // Esri Leaflet requests GeoJSON for FeatureLayer queries. Keep metadata
-      // in ArcGIS JSON, but answer the feature query in its requested format.
+
+    if (/\\/query\\/?$/i.test(url.pathname)) {
       return route.fulfill({
         status: 200,
         contentType: 'application/geo+json',
@@ -38,39 +37,8 @@ test('iPhone map renders tiles and the main controls respond', async ({ page }) 
         })
       });
     }
-    return route.fulfill({
-        status: 200,
-        contentType: 'application/json',
-        body: JSON.stringify({
-          objectIdFieldName: 'objectid',
-          geometryType: 'esriGeometryPoint',
-          spatialReference: { wkid: 4326 },
-          fields: [
-            { name: 'objectid', type: 'esriFieldTypeOID', alias: 'Object ID' },
-            { name: 'access_name', type: 'esriFieldTypeString', alias: 'Access name', length: 255 },
-            { name: 'lake_name', type: 'esriFieldTypeString', alias: 'Lake', length: 255 },
-            { name: 'county_name', type: 'esriFieldTypeString', alias: 'County', length: 80 },
-            { name: 'launch_type', type: 'esriFieldTypeString', alias: 'Launch type', length: 120 },
-            { name: 'administrator', type: 'esriFieldTypeString', alias: 'Administrator', length: 120 },
-            { name: 'alerts', type: 'esriFieldTypeString', alias: 'Alerts', length: 500 },
-            { name: 'directions', type: 'esriFieldTypeString', alias: 'Directions', length: 500 }
-          ],
-          features: [{
-            attributes: {
-              objectid: 1,
-              access_name: 'Test public access',
-              lake_name: 'Test Lake',
-              county_name: 'Wright',
-              launch_type: 'Concrete ramp',
-              administrator: 'DNR',
-              alerts: 'Seasonal ramp maintenance note',
-              directions: 'Test directions'
-            },
-            geometry: { x: -94.4, y: 46.1, spatialReference: { wkid: 4326 } }
-          }]
-        })
-      });
-    }
+
+    // Esri Leaflet first requests layer metadata; keep that response in ArcGIS JSON.
     return route.fulfill({
       status: 200,
       contentType: 'application/json',
