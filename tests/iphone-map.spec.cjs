@@ -139,6 +139,15 @@ test('iPhone map renders tiles and the main controls respond', async ({ page }) 
   await expect(accessPopup.getByText('Test public access', { exact: true })).toBeVisible();
   await expect(accessPopup).toContainText('Seasonal ramp maintenance note');
   await expect(accessPopup).toContainText('Official MN DNR public water access dataset');
+  await expect(page.locator('.leaflet-popup-content')).toHaveCount(1);
+
+  // Switching back to GPS must dismiss the access popup, not stack a second one.
+  await page.locator('#gps').click();
+  await expect(page.locator('.leaflet-popup-content')).toHaveCount(1);
+  await expect(page.locator('.leaflet-popup-content')).toContainText('Your location');
+  await accessMarker.click();
+  await expect(page.locator('.leaflet-popup-content')).toHaveCount(1);
+  await expect(page.locator('.leaflet-popup-content')).toContainText('Test public access');
   expect(accessRequests.length, 'the access fixture must intercept service traffic').toBeGreaterThan(0);
   expect(accessNetworkRequests.length, 'the app must request the DNR access service').toBeGreaterThan(0);
   const requestKey = request => request.method + ' ' + request.url;
