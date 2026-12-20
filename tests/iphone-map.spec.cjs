@@ -178,15 +178,25 @@ test('iPhone map renders tiles and the main controls respond', async ({ page }) 
   await expect(page.locator('#message')).toContainText('Street basemap');
   const mapContainer = page.locator('#map');
   await expect(mapContainer).toHaveAttribute('data-dnr-depths', 'on');
+  await expect(mapContainer).toHaveAttribute('data-dnr-water-layer', 'true');
+  await expect(mapContainer).toHaveAttribute('data-dnr-contour-layer', 'true');
+  await expect(mapContainer).toHaveAttribute('data-dnr-water-layer', 'true');
+  await expect(mapContainer).toHaveAttribute('data-dnr-contour-layer', 'true');
   await page.locator('#bath').click();
   await expect(page.locator('#message')).toContainText('DNR bathymetry overlay hidden');
   await expect(mapContainer).toHaveAttribute('data-dnr-depths', 'off');
+  await expect(mapContainer).toHaveAttribute('data-dnr-water-layer', 'false');
+  await expect(mapContainer).toHaveAttribute('data-dnr-contour-layer', 'false');
   await page.locator('#bath').click();
   await expect(page.locator('#message')).toContainText('Official MN DNR lake water and depth contours shown where mapped');
   await expect(mapContainer).toHaveAttribute('data-dnr-depths', 'on');
+  await expect(mapContainer).toHaveAttribute('data-dnr-water-layer', 'true');
+  await expect(mapContainer).toHaveAttribute('data-dnr-contour-layer', 'true');
   await page.locator('#bath').click();
   await expect(page.locator('#message')).toContainText('DNR bathymetry overlay hidden');
   await expect(mapContainer).toHaveAttribute('data-dnr-depths', 'off');
+  await expect(mapContainer).toHaveAttribute('data-dnr-water-layer', 'false');
+  await expect(mapContainer).toHaveAttribute('data-dnr-contour-layer', 'false');
   await page.locator('#measure').click();
   await expect(page.locator('#message')).toContainText('Tap map points to measure');
 
