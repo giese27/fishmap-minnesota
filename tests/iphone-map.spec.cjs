@@ -136,7 +136,7 @@ test('iPhone map renders tiles and the main controls respond', async ({ page }) 
   await expect(accessMarker).toBeVisible();
   await accessMarker.click();
   const accessPopup = page.locator('.leaflet-popup-content');
-  await expect(accessPopup.locator('b')).toHaveText('Test public access');
+  await expect(accessPopup.getByText('Test public access', { exact: true })).toBeVisible();
   await expect(accessPopup).toContainText('Seasonal ramp maintenance note');
   await expect(accessPopup).toContainText('Official MN DNR public water access dataset');
   expect(accessRequests.length, 'the access fixture must intercept service traffic').toBeGreaterThan(0);
@@ -151,12 +151,17 @@ test('iPhone map renders tiles and the main controls respond', async ({ page }) 
 
   await page.locator('#sat').click();
   await expect(page.locator('#message')).toContainText('Street basemap');
+  const mapContainer = page.locator('#map');
+  await expect(mapContainer).toHaveAttribute('data-dnr-depths', 'on');
   await page.locator('#bath').click();
   await expect(page.locator('#message')).toContainText('DNR bathymetry overlay hidden');
+  await expect(mapContainer).toHaveAttribute('data-dnr-depths', 'off');
   await page.locator('#bath').click();
   await expect(page.locator('#message')).toContainText('Official MN DNR lake water and depth contours shown where mapped');
+  await expect(mapContainer).toHaveAttribute('data-dnr-depths', 'on');
   await page.locator('#bath').click();
   await expect(page.locator('#message')).toContainText('DNR bathymetry overlay hidden');
+  await expect(mapContainer).toHaveAttribute('data-dnr-depths', 'off');
   await page.locator('#measure').click();
   await expect(page.locator('#message')).toContainText('Tap map points to measure');
 
