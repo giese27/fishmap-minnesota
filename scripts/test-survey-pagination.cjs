@@ -40,3 +40,10 @@ const response = (features, exceededTransferLimit = false) => ({ ok: true, json:
   assert.equal(staleAfterPage, null, 'search superseded during a page is discarded');
   console.log('DNR survey pagination tests passed: single/multiple pages, offsets, stable order, HTTP/JSON errors, empty/repeated pages, and stale-search cancellation.');
 })().catch(error => { console.error(error); process.exitCode = 1; });
+
+const safeExternalUrl = vm.runInNewContext("function safeExternalUrl(value){try{const url=new URL(String(value));return url.protocol==='https:'||url.protocol==='http:'?url.href:''}catch(error){return ''}}; safeExternalUrl", { URL });
+assert.equal(safeExternalUrl('https://www.dnr.state.mn.us/lakefind/surveys.html'), 'https://www.dnr.state.mn.us/lakefind/surveys.html');
+assert.equal(safeExternalUrl('http://example.com/report'), 'http://example.com/report');
+assert.equal(safeExternalUrl('javascript:alert(1)'), '');
+assert.equal(safeExternalUrl('data:text/html,boom'), '');
+assert.equal(safeExternalUrl('//evil.example/path'), '');
