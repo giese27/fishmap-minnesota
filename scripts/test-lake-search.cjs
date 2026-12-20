@@ -6,6 +6,16 @@ const vm = require('node:vm');
 const html = fs.readFileSync('index.html', 'utf8');
 const inlineScripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)];
 assert(inlineScripts.length > 0, 'application inline script must exist');
+const directoryStart = html.indexOf('async function searchSurveyLakes(term){');
+assert(directoryStart >= 0, 'DNR lake-directory search must exist');
+const directoryEnd = html.indexOf("\\nfunction runSurveySearch", directoryStart);
+assert(directoryEnd > directoryStart, 'DNR lake-directory search must have a bounded function body');
+const directorySearch = html.slice(directoryStart, directoryEnd);
+assert(directorySearch.includes("if(q.length<2){"), 'short lake-directory queries must be rejected explicitly');
+assert(directorySearch.includes("box.innerHTML='<p>Enter at least two characters. Previous results were cleared.</p>'"), 'short queries must clear stale selectable results and explain the minimum length');
+assert(directorySearch.includes("setMsg('Enter at least two characters for a new DNR lake search')"), 'short queries must provide visible status feedback');
+assert(directorySearch.indexOf('const requestSequence=++surveySearchSequence') < directorySearch.indexOf('if(q.length<2){'), 'short queries must invalidate any older in-flight directory request before returning');
+
 for (const match of inlineScripts) new vm.Script(match[1], { filename: 'index.html inline script' });
 const searchStart = html.indexOf("const search=document.getElementById('lakeSearch')");
 assert(searchStart >= 0, 'top-bar lake search handler must exist');
