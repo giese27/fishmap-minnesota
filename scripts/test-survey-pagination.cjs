@@ -3,6 +3,8 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 
 const html = fs.readFileSync('index.html', 'utf8');
+assert.match(html, /outFields:[^\n]*srv_status/, 'DNR survey query requests the official survey status field');
+assert.match(html, /Survey status:/, 'lake results display the returned survey status without deriving one');
 const start = html.indexOf('async function fetchSurveyHistory(');
 const end = html.indexOf('function validDOW(value)', start);
 assert(start >= 0 && end > start, 'isolated survey pagination helper must exist');
