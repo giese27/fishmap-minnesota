@@ -33,7 +33,12 @@ test('iPhone map renders tiles and the main controls respond', async ({ page }) 
             { name: 'launch_type', type: 'esriFieldTypeString', alias: 'Launch type', length: 120 },
             { name: 'administrator', type: 'esriFieldTypeString', alias: 'Administrator', length: 120 },
             { name: 'alerts', type: 'esriFieldTypeString', alias: 'Alerts', length: 500 },
-            { name: 'directions', type: 'esriFieldTypeString', alias: 'Directions', length: 500 }
+            { name: 'directions', type: 'esriFieldTypeString', alias: 'Directions', length: 500 },
+            { name: 'ramp_surface', type: 'esriFieldTypeString', alias: 'Ramp surface', length: 120 },
+            { name: 'number_of_ramps', type: 'esriFieldTypeInteger', alias: 'Number of ramps' },
+            { name: 'number_of_docks', type: 'esriFieldTypeInteger', alias: 'Number of docks' },
+            { name: 'trailer_parking_spaces_non_ada', type: 'esriFieldTypeInteger', alias: 'Trailer parking spaces' },
+            { name: 'number_of_toilets', type: 'esriFieldTypeInteger', alias: 'Number of toilets' }
           ],
           features: [{
             attributes: {
@@ -44,7 +49,12 @@ test('iPhone map renders tiles and the main controls respond', async ({ page }) 
               launch_type: 'Concrete ramp',
               administrator: 'DNR',
               alerts: 'Seasonal ramp maintenance note',
-              directions: 'Test directions'
+              directions: 'Test directions',
+              ramp_surface: null,
+              number_of_ramps: null,
+              number_of_docks: 0,
+              trailer_parking_spaces_non_ada: null,
+              number_of_toilets: null
             },
             geometry: { x: -94.4, y: 46.1, spatialReference: { wkid: 4326 } }
           }]
@@ -139,6 +149,11 @@ test('iPhone map renders tiles and the main controls respond', async ({ page }) 
   await expect(accessPopup).toHaveCount(1);
   await expect(accessPopup.getByText('Test public access', { exact: true })).toBeVisible();
   await expect(accessPopup).toContainText('Seasonal ramp maintenance note');
+  await expect(accessPopup).toContainText('Ramp surface: Not listed');
+  await expect(accessPopup).toContainText('Number of ramps: Not listed');
+  await expect(accessPopup).toContainText('Docks: 0');
+  await expect(accessPopup).toContainText('Trailer parking spaces: Not listed');
+  await expect(accessPopup).toContainText('Toilets: Not listed');
   await expect(accessPopup).toContainText('Official MN DNR public water access dataset');
   await expect(page.locator('.leaflet-popup-content')).toHaveCount(1);
 
