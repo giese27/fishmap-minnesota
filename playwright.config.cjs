@@ -10,7 +10,10 @@ module.exports = defineConfig({
     baseURL: 'http://127.0.0.1:4173',
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
-    video: 'retain-on-failure'
+    video: 'retain-on-failure',
+    // Playwright routing does not intercept requests handled by a service worker.
+    // Block it in browser tests so DNR fixtures cannot leak to live ArcGIS services.
+    serviceWorkers: 'block'
   },
   projects: [
     {
