@@ -8,7 +8,7 @@ const inlineScripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)];
 assert(inlineScripts.length > 0, 'application inline script must exist');
 const directoryStart = html.indexOf('async function searchSurveyLakes(term){');
 assert(directoryStart >= 0, 'DNR lake-directory search must exist');
-const directoryEnd = html.indexOf("\\nfunction runSurveySearch", directoryStart);
+const directoryEnd = html.indexOf("\\ndocument.getElementById('directory').onclick", directoryStart);
 assert(directoryEnd > directoryStart, 'DNR lake-directory search must have a bounded function body');
 const directorySearch = html.slice(directoryStart, directoryEnd);
 assert(directorySearch.includes("if(q.length<2){"), 'short lake-directory queries must be rejected explicitly');
