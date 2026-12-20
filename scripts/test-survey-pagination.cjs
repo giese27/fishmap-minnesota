@@ -41,9 +41,14 @@ const response = (features, exceededTransferLimit = false) => ({ ok: true, json:
   console.log('DNR survey pagination tests passed: single/multiple pages, offsets, stable order, HTTP/JSON errors, empty/repeated pages, and stale-search cancellation.');
 })().catch(error => { console.error(error); process.exitCode = 1; });
 
-const safeExternalUrl = vm.runInNewContext("function safeExternalUrl(value){try{const url=new URL(String(value));return url.protocol==='https:'||url.protocol==='http:'?url.href:''}catch(error){return ''}}; safeExternalUrl", { URL });
+const urlHelperStart = html.indexOf('function safeExternalUrl(value){');
+const urlHelperEnd = html.indexOf('function lakeRepresentativePoint(', urlHelperStart);
+assert(urlHelperStart >= 0 && urlHelperEnd > urlHelperStart, 'production safeExternalUrl helper must exist before lake geometry helpers');
+const safeExternalUrl = vm.runInNewContext(html.slice(urlHelperStart, urlHelperEnd) + '; safeExternalUrl', { URL });
 assert.equal(safeExternalUrl('https://www.dnr.state.mn.us/lakefind/surveys.html'), 'https://www.dnr.state.mn.us/lakefind/surveys.html');
 assert.equal(safeExternalUrl('http://example.com/report'), 'http://example.com/report');
 assert.equal(safeExternalUrl('javascript:alert(1)'), '');
 assert.equal(safeExternalUrl('data:text/html,boom'), '');
 assert.equal(safeExternalUrl('//evil.example/path'), '');
+assert.equal(safeExternalUrl('not a URL'), '');
+assert.equal(safeExternalUrl('   '), '');
