@@ -135,7 +135,8 @@ test('iPhone map renders tiles and the main controls respond', async ({ page }) 
   await expect(accessMarker, 'Expected one rendered access marker. Intercepted: ' + JSON.stringify(accessRequests) + '; observed: ' + JSON.stringify(accessNetworkRequests)).toHaveCount(1);
   await expect(accessMarker).toBeVisible();
   await accessMarker.click();
-  const accessPopup = page.locator('.leaflet-popup-content');
+  const accessPopup = page.locator('.leaflet-popup-content').filter({ hasText: 'Test public access' });
+  await expect(accessPopup).toHaveCount(1);
   await expect(accessPopup.getByText('Test public access', { exact: true })).toBeVisible();
   await expect(accessPopup).toContainText('Seasonal ramp maintenance note');
   await expect(accessPopup).toContainText('Official MN DNR public water access dataset');
